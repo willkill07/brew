@@ -31,6 +31,12 @@ class AbstractTab
   sig { returns(T.nilable(String)) }
   attr_accessor :homebrew_version
 
+  sig { returns(T.nilable(Integer)) }
+  attr_accessor :disk_usage
+
+  sig { returns(T.nilable(Integer)) }
+  attr_accessor :file_count
+
   attr_accessor :tabfile, :loaded_from_api, :time, :arch, :source, :built_on
 
   # Returns the formula or cask runtime dependencies.
@@ -46,6 +52,8 @@ class AbstractTab
     @installed_as_dependency_present = T.let(false, T::Boolean)
     @installed_on_request_present = T.let(false, T::Boolean)
     @homebrew_version = T.let(nil, T.nilable(String))
+    @disk_usage = T.let(nil, T.nilable(Integer))
+    @file_count = T.let(nil, T.nilable(Integer))
     @tabfile = T.let(nil, T.nilable(Pathname))
     @loaded_from_api = T.let(nil, T.nilable(T::Boolean))
     @time = T.let(nil, T.nilable(Integer))
@@ -125,6 +133,8 @@ class AbstractTab
       "loaded_from_api"         => false,
       "time"                    => nil,
       "runtime_dependencies"    => nil,
+      "disk_usage"              => nil,
+      "file_count"              => nil,
       "arch"                    => nil,
       "source"                  => {
         "path"         => nil,
@@ -508,6 +518,8 @@ class Tab < AbstractTab
       "compiler"                => compiler.to_s,
       "aliases"                 => aliases,
       "runtime_dependencies"    => runtime_dependencies,
+      "disk_usage"              => disk_usage,
+      "file_count"              => file_count,
       "source"                  => source,
       "arch"                    => arch,
       "built_on"                => built_on,

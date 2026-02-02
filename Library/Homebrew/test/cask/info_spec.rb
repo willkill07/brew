@@ -1,3 +1,4 @@
+# typed: strict
 # frozen_string_literal: true
 
 require "utils"
@@ -8,22 +9,16 @@ RSpec.describe Cask::Info, :cask do
 
   let(:args) { instance_double(Homebrew::Cmd::Info::Args) }
 
-  def uninstalled(string)
+  define_method(:uninstalled) do |string|
     "#{Tty.bold}#{string} #{Formatter.error("✘")}#{Tty.reset}"
   end
 
-  def installed(string)
+  define_method(:installed) do |string|
     "#{Tty.bold}#{string} #{Formatter.success("✔")}#{Tty.reset}"
   end
 
-  def mock_cask_installed(cask_name)
-    cask = Cask::CaskLoader.load(cask_name)
-    allow(cask).to receive(:installed?).and_return(true)
-    allow(Cask::CaskLoader).to receive(:load).and_call_original
-    allow(Cask::CaskLoader).to receive(:load).with(cask_name).and_return(cask)
-    allow(described_class).to receive(:installation_info).and_wrap_original do |method, arg, **kwargs|
-      (arg.token == cask_name) ? "Installed" : method.call(arg, **kwargs)
-    end
+  define_method(:mock_cask_installed) do |cask_name|
+    (Cask::Caskroom.path/cask_name).mkpath
   end
 
   before do

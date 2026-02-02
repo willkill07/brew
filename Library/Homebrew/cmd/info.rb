@@ -347,7 +347,7 @@ module Homebrew
         else
           puts "Installed"
           kegs.each do |keg|
-            puts "#{keg} (#{keg.abv})#{" *" if keg.linked?}"
+            puts "#{keg} (#{keg_abv(keg)})#{" *" if keg.linked?}"
             tab = keg.tab.to_s
             puts "  #{tab}" unless tab.empty?
           end
@@ -409,6 +409,22 @@ module Homebrew
           req.satisfied? ? pretty_installed(req_s) : pretty_uninstalled(req_s)
         end
         req_status.join(", ")
+      end
+
+      sig { params(keg: Keg).returns(String) }
+      def keg_abv(keg)
+        tab = keg.tab
+        return format_disk_usage(tab.file_count, tab.disk_usage) if tab.disk_usage.present? && tab.file_count.present?
+
+        keg.abv
+      end
+
+      sig { params(file_count: Integer, disk_usage: Integer).returns(String) }
+      def format_disk_usage(file_count, disk_usage)
+        out = +""
+        out << "#{Formatter.number_readable(file_count)} files, " if file_count > 1
+        out << Formatter.disk_usage_readable(disk_usage).to_s
+        out
       end
 
       sig { params(dep: Dependency).returns(String) }

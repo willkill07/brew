@@ -623,6 +623,8 @@ on_request: installed_on_request?, options:)
 
       keg = Keg.new(formula.prefix)
       tab = keg.tab
+      tab.disk_usage = keg.disk_usage
+      tab.file_count = keg.file_count
       tab.installed_as_dependency = installed_as_dependency?
       tab.installed_on_request = installed_on_request?
       tab.write

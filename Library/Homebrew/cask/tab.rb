@@ -108,6 +108,7 @@ module Cask
         "installed_on_request"    => installed_on_request,
         "time"                    => time,
         "runtime_dependencies"    => runtime_dependencies,
+        "disk_usage"              => disk_usage,
         "source"                  => source,
         "arch"                    => arch,
         "uninstall_artifacts"     => uninstall_artifacts,

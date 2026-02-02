@@ -67,9 +67,12 @@ module Cask
 
       return "Installed\n#{versioned_staged_path} (#{Formatter.error("does not exist")})\n" unless versioned_staged_path.exist?
 
-      path_details = versioned_staged_path.children.sum(&:disk_usage)
-
       tab = Tab.for_cask(cask)
+      path_details = tab.disk_usage
+      if path_details.nil?
+        path_details = versioned_staged_path.children.sum(&:disk_usage)
+        tab.disk_usage = path_details
+      end
 
       info = ["Installed"]
       info << "#{versioned_staged_path} (#{Formatter.disk_usage_readable(path_details)})"
@@ -99,21 +102,13 @@ module Cask
 
       formula_deps = Array(depends_on[:formula]).map do |dep|
         name = dep.to_s
-        installed = begin
-          Formula[name].any_version_installed?
-        rescue FormulaUnavailableError
-          false
-        end
+        installed = formula_installed?(name)
         decorate_dependency(name, installed:)
       end
 
       cask_deps = Array(depends_on[:cask]).map do |dep|
         name = dep.to_s
-        installed = begin
-          CaskLoader.load(name).installed?
-        rescue CaskUnavailableError
-          false
-        end
+        installed = cask_installed?(name)
         decorate_dependency("#{name} (cask)", installed:)
       end
 
@@ -129,6 +124,16 @@ module Cask
     sig { params(dep: String, installed: T::Boolean).returns(String) }
     def self.decorate_dependency(dep, installed:)
       installed ? pretty_installed(dep) : pretty_uninstalled(dep)
+    end
+
+    sig { params(name: String).returns(T::Boolean) }
+    def self.formula_installed?(name)
+      (HOMEBREW_CELLAR/name.split("/").last).directory?
+    end
+
+    sig { params(name: String).returns(T::Boolean) }
+    def self.cask_installed?(name)
+      (Cask::Caskroom.path/name.split("/").last).directory?
     end
 
     sig { params(cask: Cask).returns(T.nilable(String)) }

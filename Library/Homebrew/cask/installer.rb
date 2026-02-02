@@ -168,6 +168,10 @@ module Cask
       install_artifacts(predecessor:)
 
       tab = Tab.create(@cask)
+      if (installed_version = @cask.installed_version).present?
+        versioned_staged_path = @cask.caskroom_path.join(installed_version)
+        tab.disk_usage = versioned_staged_path.children.sum(&:disk_usage) if versioned_staged_path.exist?
+      end
       tab.installed_as_dependency = installed_as_dependency?
       tab.installed_on_request = installed_on_request?
       tab.write
